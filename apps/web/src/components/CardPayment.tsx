@@ -12,21 +12,56 @@ const left = (d: CommitmentDetail) => {
   return r.startsWith('-') ? '0.00' : r;
 };
 
+/** A part of the statement that can still be paid. */
+const open = (d: CommitmentDetail | undefined) => Boolean(d && d.status !== 'paid' && d.status !== 'cancelled');
+
 /**
- * Pay a card statement in its payment currency (RF-15, rule 3): the local part and the USD part
- * in local currency, with the rate (the one in force by default, editable to the bank's).
+ * Pay a card statement in its payment currency (RF-15, rule 3). Each line of the month (D4) is
+ * paid on its own: the local one in local currency, the USD one in local currency with the rate
+ * (the one in force by default, editable to the bank's). An automatic debit pays both parts at
+ * once, so the form can take the other part too.
  */
-export function CardPaymentForm({ lines, onPaid, onClose }: { lines: ProjectionLine[]; onPaid: () => Promise<unknown>; onClose: () => void }) {
+export function CardPaymentForm({ lines, lineId, onPaid, onClose }: {
+  lines: ProjectionLine[];
+  /** The line that was opened: the only part paid unless both are chosen. */
+  lineId: string;
+  onPaid: () => Promise<unknown>;
+  onClose: () => void;
+}) {
+  const [both, setBoth] = useState(false);
   const details = useQueries({
     queries: lines.map((l) => ({ queryKey: ['commitment', l.id], queryFn: () => api<CommitmentDetail>('GET', `/api/commitments/${l.id}`) })),
   });
   const rates = useQuery({ queryKey: ['exchange-rates'], queryFn: () => api<ExchangeRate[]>('GET', '/api/exchange-rates') });
   if (details.some((d) => d.isPending) || rates.isPending) return <p className="muted">{t('loading')}</p>;
   const all = details.map((d) => d.data).filter((d): d is CommitmentDetail => Boolean(d));
-  const usd = all.find((d) => d.currency === 'USD');
-  const local = all.find((d) => d.currency !== 'USD');
-  const localCurrency = local?.currency ?? (lines.some((l) => l.currency === 'UYU') ? 'UYU' : 'ARS');
-  return <Form local={local} usd={usd} localCurrency={localCurrency} rates={rates.data ?? []} lines={lines} onPaid={onPaid} onClose={onClose} />;
+  const own = all.find((d) => d.id === lineId);
+  const other = all.find((d) => d.id !== lineId && d.currency !== own?.currency);
+  const canBoth = open(own) && open(other);
+  const toPay = both && canBoth ? [own!, other!] : own ? [own] : [];
+  const usd = toPay.find((d) => d.currency === 'USD');
+  const local = toPay.find((d) => d.currency !== 'USD');
+  const localCurrency = all.find((d) => d.currency !== 'USD')?.currency ?? (lines.some((l) => l.currency === 'UYU') ? 'UYU' : 'ARS');
+  return (
+    <>
+      {canBoth && (
+        <label className="check">
+          <input type="checkbox" checked={both} onChange={(e) => setBoth(e.target.checked)} />
+          {t('card_pay_both')}
+        </label>
+      )}
+      <Form
+        key={both ? 'both' : 'one'}
+        local={local}
+        usd={usd}
+        localCurrency={localCurrency}
+        rates={rates.data ?? []}
+        lines={lines}
+        onPaid={onPaid}
+        onClose={onClose}
+      />
+    </>
+  );
 }
 
 function Form({ local, usd, localCurrency, rates, lines, onPaid, onClose }: {

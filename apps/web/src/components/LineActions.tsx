@@ -27,7 +27,7 @@ export function LineActions({ line, isIncome, onClose, cardLines }: {
   line: ProjectionLine;
   isIncome: boolean;
   onClose: () => void;
-  /** For a card statement line: the month's two lines of that card (D4), to pay them together. */
+  /** For a card statement line: the month's two lines of that card (D4): each one is paid on its own, or both at once for an automatic debit. */
   cardLines?: ProjectionLine[];
 }) {
   if (!line.id) {
@@ -139,7 +139,7 @@ function PayCommitment({ id, onClose, cardLines }: { id: string; onClose: () => 
           </div>
           {mode === 'pay' &&
             (d.origin === 'credit_card' && cardLines && cardLines.length > 0 ? (
-              <CardPaymentForm lines={cardLines} onPaid={refresh} onClose={onClose} />
+              <CardPaymentForm lines={cardLines} lineId={id} onPaid={refresh} onClose={onClose} />
             ) : (
               <PaymentForm detail={d} remaining={remaining.startsWith('-') ? '0' : remaining} onPaid={refresh} onClose={onClose} />
             ))}

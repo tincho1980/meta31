@@ -528,7 +528,8 @@ ui:
   pay_statement: Pagar resumen
   card_local_part: "En {currency} (faltan {left})"
   card_usd_part: "Parte en dólares, en {currency} (faltan {left})"
-  card_payment_help: Las dos partes se pagan en la moneda de la tarjeta; la de dólares, con la cotización que aplicó el banco. Si pagás menos, después podés pasar el resto al próximo resumen.
+  card_payment_help: Se paga en la moneda de la tarjeta; la parte en dólares, con la cotización que aplicó el banco. Si pagás menos, después podés pasar el resto al próximo resumen.
+  card_pay_both: "Débito automático: pagar pesos y dólares juntos"
   carry_to_next_statement: Pasar el resto al próximo resumen
   actual_amount: Monto real
   split_part_help: Pagaste una parte y el resto lo pasaste a otro mes. El monto real de la cuota se carga en la parte que quedó pendiente.

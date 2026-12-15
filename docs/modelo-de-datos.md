@@ -20,7 +20,7 @@ Los tres conceptos de los requisitos (Servicio, Gasto recurrente, Gasto estimado
 Claude graba en `source_document` la *operación propuesta* (por ejemplo, `load_card_statement` con su payload). Al confirmar, el Worker ejecuta esa operación en una transacción, igual que si la hubiera hecho un usuario. Corregir = editar el payload antes de confirmar. La regla 12 se cumple por construcción.
 
 **D4 · Una tarjeta genera dos compromisos por mes: uno en moneda local y otro en USD.**
-Cada compromiso tiene una sola moneda y el modelo de pagos es el mismo para todo. El pago de la parte USD se registra en ARS (o UYU) con la cotización aplicada.
+Cada compromiso tiene una sola moneda y el modelo de pagos es el mismo para todo. El pago de la parte USD se registra en ARS (o UYU) con la cotización aplicada. En la vista del mes cada compromiso se paga por separado (pagar los pesos no toca los dólares); el débito automático del banco, que cobra las dos partes juntas, se registra marcando "pagar pesos y dólares juntos" (decisión de Martín, 15/12/2026).
 
 **D5 · Postergar mueve; pagar parcial y postergar el resto divide.**
 - `period` = mes en el que cuenta el compromiso hoy. `origin_period` = mes para el que nació. Postergar cambia `period`; nunca `origin_period`.
