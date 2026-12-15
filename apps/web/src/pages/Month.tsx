@@ -356,8 +356,9 @@ function Cancelled({ period }: { period: string }) {
 }
 
 /**
- * The month's statement lines of the card a line belongs to (local and USD, D4), to pay them
- * together; carried balances (no source key) are paid on their own.
+ * The month's statement lines of the card a line belongs to (local and USD, D4): each line is
+ * paid on its own, or with the other one for an automatic debit; carried balances (no source
+ * key) are paid on their own.
  */
 function cardLinesOf(month: MonthProjection, line: ProjectionLine): ProjectionLine[] | undefined {
   if (line.origin !== 'credit_card' || !line.sourceKey) return undefined;
